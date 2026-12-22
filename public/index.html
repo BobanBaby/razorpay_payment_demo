@@ -22,6 +22,47 @@
   </header>
 
   <main class="container">
+    <!-- Primary Setup Gate -->
+    <section class="card setup-card" id="setupCard">
+      <div class="card-header">
+        <div>
+          <h2>Setup Razorpay Credentials</h2>
+          <p class="setup-sub">
+            Enter your Razorpay <strong>Test Key ID</strong> &amp; <strong>Key Secret</strong> before starting.
+            Stored only in your browser's local session (<code>sessionStorage</code>) during testing.
+          </p>
+        </div>
+      </div>
+
+      <form id="setupForm" class="form">
+        <div class="row-2">
+          <label class="field">
+            <span>Razorpay Key ID *</span>
+            <input type="text" id="keyId" value="" placeholder="rzp_test_xxxxxxxxxxxxxx" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>Key Secret (Optional — for Order ID &amp; Verify)</span>
+            <input type="password" id="keySecret" placeholder="Enter test key secret" autocomplete="off" />
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button type="submit" class="btn-pay" id="saveSetupBtn">Save to Session &amp; Start Testing</button>
+          <button type="button" class="btn-ghost hidden" id="useEnvKeysBtn">Use Server .env Keys</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Active Session Key Bar -->
+    <div class="session-bar hidden" id="sessionKeyBar">
+      <div class="session-info">
+        <span class="session-dot"></span>
+        <span>Active Session Key: <code id="activeKeyPreview">rzp_test_...</code></span>
+        <span class="session-secret-tag" id="activeSecretTag">Secret in session</span>
+      </div>
+      <button type="button" class="btn-ghost" id="changeKeysBtn">Change / Clear Keys</button>
+    </div>
+
+    <div id="workspaceSection" class="hidden">
     <div class="grid">
       <!-- Left: Payment Initiation Form -->
       <section class="card">
@@ -126,23 +167,8 @@
           </button>
 
           <details class="advanced-panel">
-            <summary>Advanced Options (API Keys, Branding &amp; Notes)</summary>
+            <summary>Advanced Options (Branding, Filters &amp; Notes)</summary>
             <div class="advanced-body">
-              <div id="liveKeysSection" class="keys-box">
-                <div class="keys-note">
-                  Enter your Razorpay <strong>Test Key ID</strong> (<code>rzp_test_...</code>) &amp; <strong>Key Secret</strong>.
-                </div>
-                <div class="row-2">
-                  <label class="field">
-                    <span>Razorpay Key ID *</span>
-                    <input type="text" id="keyId" value="" placeholder="rzp_test_xxxxxxxxxxxxxx" autocomplete="off" />
-                  </label>
-                  <label class="field">
-                    <span>Key Secret (Optional)</span>
-                    <input type="password" id="keySecret" placeholder="For Order API + HMAC verify" autocomplete="off" />
-                  </label>
-                </div>
-              </div>
 
               <div class="row-2">
                 <label class="field">
@@ -304,6 +330,7 @@
         </table>
       </div>
     </section>
+    </div>
   </main>
 
   <script src="/app.js"></script>

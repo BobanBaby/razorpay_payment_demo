@@ -1,6 +1,10 @@
+const SESSION_CREDS_KEY = 'rzp_demo_session_creds';
+const SESSION_HISTORY_KEY = 'rzp_demo_session_history';
+
 const state = {
   checkoutType: 'standard', // 'standard' | 'magic'
   activeTab: 'payment',
+  credentials: null, // { keyId, keySecret, useServerEnv }
   responses: {
     payment: null,
     order: null,
@@ -12,27 +16,16 @@ const state = {
   history: [],
 };
 
-// Check if server already has .env credentials configured
-fetch('/api/config')
-  .then((r) => r.json())
-  .then((cfg) => {
-    if (cfg.defaultKeyId && els.keyId && !els.keyId.value) {
-      els.keyId.value = cfg.defaultKeyId;
-    }
-    if (cfg.hasEnvKeySecret && els.keySecret) {
-      els.keySecret.placeholder = 'Using default secret from .env';
-      const noteEl = els.liveKeysSection?.querySelector('.keys-note');
-      if (noteEl) {
-        noteEl.innerHTML =
-          '<strong>Default Test Keys active</strong> (server <code>.env</code>). Leave Key Secret blank unless overriding.';
-      }
-    }
-  })
-  .catch(() => {});
-
 const els = {
   modeBadge: document.getElementById('modeBadge'),
-  liveKeysSection: document.getElementById('liveKeysSection'),
+  setupCard: document.getElementById('setupCard'),
+  setupForm: document.getElementById('setupForm'),
+  useEnvKeysBtn: document.getElementById('useEnvKeysBtn'),
+  sessionKeyBar: document.getElementById('sessionKeyBar'),
+  activeKeyPreview: document.getElementById('activeKeyPreview'),
+  activeSecretTag: document.getElementById('activeSecretTag'),
+  changeKeysBtn: document.getElementById('changeKeysBtn'),
+  workspaceSection: document.getElementById('workspaceSection'),
   btnCheckoutStandard: document.getElementById('btnCheckoutStandard'),
   btnCheckoutMagic: document.getElementById('btnCheckoutMagic'),
   magicSection: document.getElementById('magicSection'),
@@ -191,8 +184,17 @@ function updateSummaryFields({ paymentId, orderId, signature, verified }) {
   }
 }
 
+function saveHistoryToSession() {
+  try {
+    sessionStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(state.history));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 function addHistoryEntry(entry) {
   state.history.unshift(entry);
+  saveHistoryToSession();
   renderHistory();
 }
 
@@ -376,8 +378,8 @@ async function initiatePayment(e) {
     }
   }
 
-  const keyId = els.keyId.value.trim();
-  const keySecret = els.keySecret.value.trim();
+  const keyId = state.credentials?.keyId || els.keyId.value.trim();
+  const keySecret = state.credentials?.keySecret || els.keySecret.value.trim();
 
   if (!keyId) {
     alert('Please enter your Razorpay Test Key ID (rzp_test_...).');
@@ -736,6 +738,7 @@ els.exportCsvBtn.addEventListener('click', () => {
 
 els.clearHistoryBtn.addEventListener('click', () => {
   state.history = [];
+  saveHistoryToSession();
   renderHistory();
 });
 
@@ -754,8 +757,89 @@ els.historyBody.addEventListener('click', (e) => {
   renderActiveTab();
 });
 
+function applyCredentials(creds) {
+  state.credentials = creds;
+  try {
+    sessionStorage.setItem(SESSION_CREDS_KEY, JSON.stringify(creds));
+  } catch {
+    // Ignore storage errors
+  }
+  els.setupCard.classList.add('hidden');
+  els.sessionKeyBar.classList.remove('hidden');
+  els.workspaceSection.classList.remove('hidden');
+  els.activeKeyPreview.textContent = creds.keyId;
+  if (creds.useServerEnv) {
+    els.activeSecretTag.textContent = 'Server .env secret';
+  } else {
+    els.activeSecretTag.textContent = creds.keySecret ? 'Secret in session' : 'Client-only (no secret)';
+  }
+}
+
+function openSetupGate() {
+  if (state.credentials?.keyId) {
+    els.keyId.value = state.credentials.keyId;
+    els.keySecret.value = state.credentials.keySecret || '';
+  }
+  els.setupCard.classList.remove('hidden');
+  els.sessionKeyBar.classList.add('hidden');
+  els.workspaceSection.classList.add('hidden');
+}
+
+els.setupForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const keyId = els.keyId.value.trim();
+  const keySecret = els.keySecret.value.trim();
+  if (!keyId) {
+    alert('Please enter your Razorpay Test Key ID (rzp_test_...).');
+    return;
+  }
+  applyCredentials({ keyId, keySecret, useServerEnv: false });
+});
+
+els.changeKeysBtn.addEventListener('click', () => {
+  state.credentials = null;
+  sessionStorage.removeItem(SESSION_CREDS_KEY);
+  openSetupGate();
+});
+
+function initSession() {
+  try {
+    const savedHistory = sessionStorage.getItem(SESSION_HISTORY_KEY);
+    if (savedHistory) {
+      const parsed = JSON.parse(savedHistory);
+      if (Array.isArray(parsed)) state.history = parsed;
+    }
+    const savedCreds = sessionStorage.getItem(SESSION_CREDS_KEY);
+    if (savedCreds) {
+      const parsedCreds = JSON.parse(savedCreds);
+      if (parsedCreds?.keyId) {
+        applyCredentials(parsedCreds);
+      }
+    }
+  } catch {
+    // Ignore invalid sessionStorage data
+  }
+
+  fetch('/api/config')
+    .then((r) => r.json())
+    .then((cfg) => {
+      if (cfg.hasEnvKeyId && cfg.defaultKeyId) {
+        els.useEnvKeysBtn.classList.remove('hidden');
+        els.useEnvKeysBtn.addEventListener('click', () => {
+          applyCredentials({
+            keyId: cfg.defaultKeyId,
+            keySecret: '',
+            useServerEnv: Boolean(cfg.hasEnvKeySecret),
+          });
+        });
+      }
+    })
+    .catch(() => {});
+}
+
 els.paymentForm.addEventListener('submit', initiatePayment);
 
+initSession();
 updateAmountDisplay();
 renderActiveTab();
 renderHistory();
