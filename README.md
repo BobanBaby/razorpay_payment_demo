@@ -54,6 +54,7 @@ Interactive Razorpay payment demo using the official **`razorpay`** Node.js SDK 
 | `/api/fetch-payment` | `POST` | Fetches payment details via `rzp.payments.fetch()` |
 | `/api/refund-payment` | `POST` | Issues a full or partial refund via `rzp.payments.refund()` |
 | `/api/capture-payment` | `POST` | Captures an authorized payment via `rzp.payments.capture()` |
+| `/api/shipping-info` | `POST` | Magic Checkout Shipping & COD serviceability webhook (`serviceable`, `cod`, `cod_fee`) |
 | `/api/config` | `GET` | Reports whether server `.env` credentials are configured |
 | `/api/health` | `GET` | Health check endpoint |
 

@@ -24,6 +24,7 @@ const {
   handleFetchPayment,
   handleRefundPayment,
   handleCapturePayment,
+  handleShippingInfo,
   handleConfig,
   handleHealth,
 } = require('./lib/razorpay-handlers');
@@ -76,6 +77,9 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'POST' && req.url === '/api/capture-payment') {
     return handleCapturePayment(req, res);
+  }
+  if ((req.method === 'POST' || req.method === 'GET') && req.url === '/api/shipping-info') {
+    return handleShippingInfo(req, res);
   }
   if (req.method === 'GET' && req.url === '/api/config') {
     return handleConfig(req, res);

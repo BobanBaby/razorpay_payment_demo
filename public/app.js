@@ -32,7 +32,10 @@ const els = {
   magicItemName: document.getElementById('magicItemName'),
   magicItemSku: document.getElementById('magicItemSku'),
   magicItemQty: document.getElementById('magicItemQty'),
+  magicCodFee: document.getElementById('magicCodFee'),
+  magicEnableCod: document.getElementById('magicEnableCod'),
   magicShowCoupons: document.getElementById('magicShowCoupons'),
+  shippingInfoUrl: document.getElementById('shippingInfoUrl'),
   shipLine1: document.getElementById('shipLine1'),
   shipCity: document.getElementById('shipCity'),
   shipState: document.getElementById('shipState'),
@@ -428,6 +431,11 @@ async function initiatePayment(e) {
         }
       : undefined;
 
+    const codFee =
+      isMagic && els.magicEnableCod?.checked
+        ? Number(els.magicCodFee?.value || 0)
+        : undefined;
+
     const orderRes = await fetch('/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -438,6 +446,7 @@ async function initiatePayment(e) {
         notes: parsedNotes,
         magicCheckout: isMagic,
         lineItems: magicLineItems,
+        codFee,
         customerDetails,
         keyId,
         keySecret,
@@ -803,6 +812,9 @@ els.changeKeysBtn.addEventListener('click', () => {
 });
 
 function initSession() {
+  if (els.shippingInfoUrl) {
+    els.shippingInfoUrl.textContent = `${window.location.origin}/api/shipping-info`;
+  }
   try {
     const savedHistory = sessionStorage.getItem(SESSION_HISTORY_KEY);
     if (savedHistory) {
