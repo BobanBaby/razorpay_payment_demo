@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Razorpay Payment Demo &amp; Response Inspector</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">R</div>
+        <div>
+          <h1>Razorpay Payment Demo</h1>
+          <p>Standard Gateway &amp; Magic Checkout SDK Inspector</p>
+        </div>
+      </div>
+      <div class="mode-pill" id="modeBadge">Live Razorpay SDK</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: Payment Initiation Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2>1. Initiate Payment</h2>
+        </div>
+
+        <form id="paymentForm" class="form">
+          <div class="field">
+            <div class="label-row">
+              <span>Checkout Type</span>
+              <div class="segmented" role="tablist" aria-label="Checkout Type">
+                <button type="button" class="seg-btn active" data-checkout="standard" id="btnCheckoutStandard">
+                  Standard Gateway
+                </button>
+                <button type="button" class="seg-btn" data-checkout="magic" id="btnCheckoutMagic">
+                  Magic Checkout (1-Click)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <span>Amount (INR) *</span>
+              <div class="presets">
+                <button type="button" class="preset" data-amount="100">₹100</button>
+                <button type="button" class="preset" data-amount="499">₹499</button>
+                <button type="button" class="preset" data-amount="1499">₹1,499</button>
+                <button type="button" class="preset" data-amount="5000">₹5,000</button>
+              </div>
+            </div>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">₹</span>
+              <input type="number" id="amount" value="499" min="1" step="0.01" required />
+              <span class="paise-hint" id="paiseHint">49900 paise</span>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <label class="field">
+              <span>Customer Name *</span>
+              <input type="text" id="customerName" value="Aarav Sharma" required />
+            </label>
+            <label class="field">
+              <span>Phone Number (with +91) *</span>
+              <input type="tel" id="customerPhone" value="+919000090000" required />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Customer Email *</span>
+            <input type="email" id="customerEmail" value="aarav.sharma@example.com" required />
+          </label>
+
+          <div id="magicSection" class="keys-box hidden">
+            <div class="keys-note">
+              <strong>Magic Checkout</strong> item &amp; default delivery address:
+            </div>
+            <div class="row-3">
+              <label class="field">
+                <span>Product Name</span>
+                <input type="text" id="magicItemName" value="Demo Product" />
+              </label>
+              <label class="field">
+                <span>SKU</span>
+                <input type="text" id="magicItemSku" value="DEMO-ITEM-01" />
+              </label>
+              <label class="field">
+                <span>Quantity</span>
+                <input type="number" id="magicItemQty" value="1" min="1" />
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="field">
+                <span>Shipping Address</span>
+                <input type="text" id="shipLine1" value="MG Road, 2nd Cross, Indiranagar" />
+              </label>
+              <label class="field">
+                <span>Pincode</span>
+                <input type="text" id="shipZip" value="560038" />
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="field">
+                <span>City</span>
+                <input type="text" id="shipCity" value="Bengaluru" />
+              </label>
+              <label class="field">
+                <span>State</span>
+                <input type="text" id="shipState" value="Karnataka" />
+              </label>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
+              <input type="checkbox" id="magicShowCoupons" checked style="width:auto;" />
+              Show Coupons in Magic Checkout
+            </label>
+          </div>
+
+          <button type="submit" class="btn-pay" id="payButton">
+            Pay ₹499.00 Now
+          </button>
+
+          <details class="advanced-panel">
+            <summary>Advanced Options (API Keys, Branding &amp; Notes)</summary>
+            <div class="advanced-body">
+              <div id="liveKeysSection" class="keys-box">
+                <div class="keys-note">
+                  Enter your Razorpay <strong>Test Key ID</strong> (<code>rzp_test_...</code>) &amp; <strong>Key Secret</strong>.
+                </div>
+                <div class="row-2">
+                  <label class="field">
+                    <span>Razorpay Key ID *</span>
+                    <input type="text" id="keyId" value="" placeholder="rzp_test_xxxxxxxxxxxxxx" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Key Secret (Optional)</span>
+                    <input type="password" id="keySecret" placeholder="For Order API + HMAC verify" autocomplete="off" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <label class="field">
+                  <span>Merchant / Store Name</span>
+                  <input type="text" id="merchantName" value="Demo Store" placeholder="Store name shown in Checkout" />
+                </label>
+                <label class="field">
+                  <span>Receipt ID</span>
+                  <input type="text" id="receipt" value="" placeholder="Auto-generated if empty" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Payment Description</span>
+                <input type="text" id="description" value="Demo Order Payment" />
+              </label>
+
+              <div class="row-3">
+                <label class="field">
+                  <span>Theme Color</span>
+                  <div class="color-wrap">
+                    <input type="color" id="themeColorPicker" value="#2b84ea" />
+                    <input type="text" id="themeColor" value="#2b84ea" placeholder="#2b84ea" />
+                  </div>
+                  <div class="presets">
+                    <button type="button" class="preset color-preset" data-color="#2b84ea">Blue</button>
+                    <button type="button" class="preset color-preset" data-color="#072654">Navy</button>
+                    <button type="button" class="preset color-preset" data-color="#0f172a">Slate</button>
+                    <button type="button" class="preset color-preset" data-color="#135438">Emerald</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Method Filter</span>
+                  <select id="methodFilter">
+                    <option value="all">All Methods</option>
+                    <option value="upi">UPI Only</option>
+                    <option value="card">Cards Only</option>
+                    <option value="netbanking">Netbanking Only</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Logo URL (Optional)</span>
+                  <input type="url" id="logoUrl" placeholder="https://example.com/logo.png" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Custom Notes (JSON, optional)</span>
+                <textarea id="notes" rows="2" placeholder='{"plan": "pro", "source": "demo"}'>{"plan": "pro", "source": "demo"}</textarea>
+              </label>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
+                <input type="checkbox" id="lockContact" checked style="width:auto;" />
+                Lock prefilled contact details in Checkout (<code>readonly</code>)
+              </label>
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- Right: Response Inspector -->
+      <section class="card">
+        <div class="card-header">
+          <h2>2. Payment Response</h2>
+          <div class="actions-row">
+            <button type="button" class="btn-ghost" id="copyJsonBtn" disabled>Copy JSON</button>
+            <button type="button" class="btn-ghost" id="clearResponseBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="status-banner status-idle" id="statusBanner">
+          <div class="status-dot"></div>
+          <div>
+            <div class="status-title" id="statusTitle">Waiting for Payment</div>
+            <div class="status-sub" id="statusSub">Fill the form on the left and click Pay Now to see the response.</div>
+          </div>
+        </div>
+
+        <div class="kv-grid" id="summaryGrid">
+          <div class="kv">
+            <div class="kv-head">
+              <span class="kv-label">Payment ID</span>
+              <button type="button" class="kv-copy" data-copy-target="resPaymentId" title="Copy Payment ID">Copy</button>
+            </div>
+            <code class="kv-val" id="resPaymentId">—</code>
+          </div>
+          <div class="kv">
+            <div class="kv-head">
+              <span class="kv-label">Order ID</span>
+              <button type="button" class="kv-copy" data-copy-target="resOrderId" title="Copy Order ID">Copy</button>
+            </div>
+            <code class="kv-val" id="resOrderId">—</code>
+          </div>
+          <div class="kv">
+            <div class="kv-head">
+              <span class="kv-label">Signature</span>
+              <button type="button" class="kv-copy" data-copy-target="resSignature" title="Copy Signature">Copy</button>
+            </div>
+            <code class="kv-val" id="resSignature">—</code>
+          </div>
+          <div class="kv">
+            <div class="kv-head">
+              <span class="kv-label">Verification</span>
+            </div>
+            <span class="kv-val" id="resVerified">—</span>
+          </div>
+        </div>
+
+        <div class="post-actions hidden" id="postPaymentActions">
+          <input type="number" id="refundAmountInput" min="1" step="0.01" placeholder="Partial refund ₹ (blank = full)" />
+          <button type="button" class="btn-warn" id="refundBtn">Issue Refund</button>
+          <button type="button" class="btn-ghost" id="captureBtn">Capture</button>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab active" data-tab="payment">Checkout Response</button>
+          <button type="button" class="tab" data-tab="order">SDK Order</button>
+          <button type="button" class="tab" data-tab="verify">SDK Verify</button>
+          <button type="button" class="tab" data-tab="details">SDK Fetch</button>
+          <button type="button" class="tab" data-tab="refund">Refund / Capture</button>
+          <button type="button" class="tab" data-tab="snippet">SDK Snippet</button>
+        </div>
+
+        <pre class="json-viewer" id="jsonViewer">{
+  "status": "ready",
+  "message": "Initiate a payment to inspect the full JSON response payload here."
+}</pre>
+      </section>
+    </div>
+
+    <!-- Session Transaction History -->
+    <section class="card history-card">
+      <div class="card-header">
+        <h2>Session Transaction Log</h2>
+        <div class="actions-row">
+          <button type="button" class="btn-ghost" id="exportJsonBtn">Export JSON</button>
+          <button type="button" class="btn-ghost" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn-ghost" id="clearHistoryBtn">Clear Log</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Payment ID</th>
+              <th>Order ID</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr class="empty-row">
+              <td colspan="7">No transactions yet in this session.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

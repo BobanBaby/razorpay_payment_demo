@@ -1,0 +1,12 @@
+{
+  "name": "razorpay-demo",
+  "version": "1.0.0",
+  "description": "Razorpay official SDK demo with payment initiation and response inspector",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "razorpay": "^2.9.8"
+  }
+}
