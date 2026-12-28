@@ -262,7 +262,13 @@ async function handlePaymentSuccess(rzpResponse, context) {
     keySecret: context.keySecret,
   });
   state.responses.verify = verifyResult;
-  state.responses.details = verifyResult.payment_details || null;
+  state.responses.details = verifyResult.payment_details || verifyResult.order_details
+    ? {
+        shipping_address: verifyResult.shipping_address || null,
+        payment: verifyResult.payment_details || null,
+        order: verifyResult.order_details || null,
+      }
+    : null;
 
   const verifiedState =
     verifyResult.verified === true
