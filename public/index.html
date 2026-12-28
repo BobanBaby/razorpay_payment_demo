@@ -136,25 +136,31 @@
                 <input type="number" id="magicItemQty" value="1" min="1" />
               </label>
             </div>
-            <div class="row-2">
-              <label class="field">
-                <span>Shipping Address</span>
-                <input type="text" id="shipLine1" value="MG Road, 2nd Cross, Indiranagar" />
-              </label>
-              <label class="field">
-                <span>Pincode</span>
-                <input type="text" id="shipZip" value="560038" />
-              </label>
-            </div>
-            <div class="row-2">
-              <label class="field">
-                <span>City</span>
-                <input type="text" id="shipCity" value="Bengaluru" />
-              </label>
-              <label class="field">
-                <span>State</span>
-                <input type="text" id="shipState" value="Karnataka" />
-              </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
+              <input type="checkbox" id="magicSendAddress" style="width:auto;" />
+              Prefill Shipping Address in Order (uncheck to enter/select inside Magic Checkout)
+            </label>
+            <div id="magicAddressFields" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="row-2">
+                <label class="field">
+                  <span>Shipping Address</span>
+                  <input type="text" id="shipLine1" value="MG Road, 2nd Cross, Indiranagar" />
+                </label>
+                <label class="field">
+                  <span>Pincode</span>
+                  <input type="text" id="shipZip" value="560038" />
+                </label>
+              </div>
+              <div class="row-2">
+                <label class="field">
+                  <span>City</span>
+                  <input type="text" id="shipCity" value="Bengaluru" />
+                </label>
+                <label class="field">
+                  <span>State</span>
+                  <input type="text" id="shipState" value="Karnataka" />
+                </label>
+              </div>
             </div>
             <div class="row-2">
               <label class="field">

@@ -35,6 +35,8 @@ const els = {
   magicCodFee: document.getElementById('magicCodFee'),
   magicEnableCod: document.getElementById('magicEnableCod'),
   magicShowCoupons: document.getElementById('magicShowCoupons'),
+  magicSendAddress: document.getElementById('magicSendAddress'),
+  magicAddressFields: document.getElementById('magicAddressFields'),
   shippingInfoUrl: document.getElementById('shippingInfoUrl'),
   shipLine1: document.getElementById('shipLine1'),
   shipCity: document.getElementById('shipCity'),
@@ -420,22 +422,23 @@ async function initiatePayment(e) {
 
     const rawPhoneInput = els.customerPhone.value.trim().replace(/\s+/g, '');
     const normalizedPhone = /^\d{10}$/.test(rawPhoneInput) ? `+91${rawPhoneInput}` : rawPhoneInput;
-    const customerDetails = isMagic
-      ? {
-          name: els.customerName.value.trim(),
-          email: els.customerEmail.value.trim(),
-          contact: normalizedPhone,
-          shipping_address: {
+    const customerDetails =
+      isMagic && els.magicSendAddress?.checked
+        ? {
             name: els.customerName.value.trim(),
+            email: els.customerEmail.value.trim(),
             contact: normalizedPhone,
-            line1: els.shipLine1?.value.trim() || 'MG Road, 2nd Cross',
-            city: els.shipCity?.value.trim() || 'Bengaluru',
-            state: els.shipState?.value.trim() || 'Karnataka',
-            country: 'IN',
-            zipcode: els.shipZip?.value.trim() || '560038',
-          },
-        }
-      : undefined;
+            shipping_address: {
+              name: els.customerName.value.trim(),
+              contact: normalizedPhone,
+              line1: els.shipLine1?.value.trim() || 'MG Road, 2nd Cross',
+              city: els.shipCity?.value.trim() || 'Bengaluru',
+              state: els.shipState?.value.trim() || 'Karnataka',
+              country: 'IN',
+              zipcode: els.shipZip?.value.trim() || '560038',
+            },
+          }
+        : undefined;
 
     const codFee =
       isMagic && els.magicEnableCod?.checked
@@ -571,6 +574,9 @@ async function initiatePayment(e) {
 // Event Listeners
 els.btnCheckoutStandard.addEventListener('click', () => setCheckoutType('standard'));
 els.btnCheckoutMagic.addEventListener('click', () => setCheckoutType('magic'));
+els.magicSendAddress?.addEventListener('change', () => {
+  els.magicAddressFields?.classList.toggle('hidden', !els.magicSendAddress.checked);
+});
 els.amount.addEventListener('input', updateAmountDisplay);
 
 document.querySelectorAll('.preset').forEach((btn) => {
